@@ -2,7 +2,7 @@
 
 Every Obsidian plugin, theme and snippet behind my vault's look.
 
-From the [Claude Library](https://github.com/Arin117Kaushik/claude-library). Updated 25 Nov 2026.
+From the [Claude Library](https://github.com/Arin117Kaushik/claude-library). Updated 12 Dec 2026.
 
 ## Plugins
 

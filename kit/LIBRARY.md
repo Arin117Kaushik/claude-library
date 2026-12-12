@@ -2,7 +2,7 @@
 
 Every agent, skill, plugin and tool in the setup, with how to install it.
 
-From the [Claude Library](https://github.com/Arin117Kaushik/claude-library). Updated 25 Nov 2026.
+From the [Claude Library](https://github.com/Arin117Kaushik/claude-library). Updated 12 Dec 2026.
 
 ## Agents
 
@@ -828,6 +828,7 @@ A side panel that shows what the agent is doing: the current task's phases, a pr
 **How it works**
 - Claude reports phases with a tiny helper script
 - The panel counts searches, pages and file edits by itself
+- A count that stops moving turns amber after one minute and red after three
 - A badge is earned only for real, finished work
 
 **When to reach for it**
@@ -869,7 +870,7 @@ Claude often knows a skill exists and skips it. This hook matches every prompt a
 
 **How it works**
 - UserPromptSubmit: regex table maps prompt words to skills
-- Injects a SKILL LOCK line and the output rules
+- Injects a SKILL LOCK line and the reply word limit
 - PostToolUse: logs real Skill calls for the /work panel
 
 **When to reach for it**
@@ -890,14 +891,15 @@ Then add it to the hooks section of settings.json.
 [Download](../kit/hooks/skill_lock.py)
 
 ### ADHD Strict
-*Output style.* Replies lead with the answer or the next action.
+*Output style.* Replies lead with the answer and stay under a word limit.
 
-An output style that changes how every reply is shaped. One line when one line answers it, numbered steps capped at five, concrete time estimates, no recaps, no closing offers and no em dashes.
+An output style that changes how every reply is shaped. It has a hard word limit: 30 words for a simple question, 80 for a report after work, 120 for advice or planning. Only "explain" or "walk me through" lifts it. Below the limit sits the full i-have-adhd skill, always on, so nobody has to call it.
 
 **How it works**
 - Lives in ~/.claude/output-styles/
-- Pick it once in the output style setting
-- Rules apply to every reply without reminders
+- Claude counts the words before sending
+- Over the limit, it cuts whole points instead of cramming
+- The skill-lock hook repeats the limit on every prompt
 
 **When to reach for it**
 - You lose the thread in long replies
@@ -905,6 +907,9 @@ An output style that changes how every reply is shaped. One line when one line a
 
 **Try saying**
 - `Ask anything. The first line is the answer.`
+- `Explain how hooks work (this one may run long)`
+
+Tip: Soft rules like "be brief" drift after a few turns. A number does not.
 
 ```
 mkdir -p ~/.claude/output-styles && curl -fsSL https://raw.githubusercontent.com/Arin117Kaushik/claude-library/main/kit/output-styles/adhd-strict.md -o ~/.claude/output-styles/adhd-strict.md
@@ -912,7 +917,56 @@ mkdir -p ~/.claude/output-styles && curl -fsSL https://raw.githubusercontent.com
 
 Then choose ADHD Strict as the output style.
 
-[Download](../kit/output-styles/adhd-strict.md)
+[Download](../kit/output-styles/adhd-strict.md) · [Source](https://github.com/ayghri/i-have-adhd)
+
+### Work Hub
+*Local app · my build.* Turns work WhatsApp groups into a task list.
+
+A page on your own computer that reads the work chats you pick every 30 minutes and lists what you have to do. Each task shows the real messages it came from. It closes a task when the chat shows it was handled, and every action has an undo.
+
+**How it works**
+- A WhatsApp bridge reads the groups you name, with sending set to zero
+- Claude, or another AI you configure, picks out tasks and replies you are waiting for
+- Voice notes become text on your computer
+- A jingle and a popup announce a new task
+
+**When to reach for it**
+- Tasks arrive buried in group chats
+- You forget what someone asked for last week
+
+**Try saying**
+- `Paste the repo link into Claude Code and say: set this up for me`
+
+Tip: The bridge is an unofficial WhatsApp client and WhatsApp can restrict a number that uses one. Read the warnings in the README first.
+
+```
+git clone https://github.com/Arin117Kaushik/work-hub.git
+```
+
+Windows 11. Then follow the README, or let your agent follow AGENTS.md.
+
+[Page](https://github.com/Arin117Kaushik/work-hub)
+
+### Daily Log
+*Artifact · my build.* A habit dashboard you fill in by tapping.
+
+Daily habits, weekly targets, courses with an end date and a mood row, all logged with taps in under a minute. There are no streaks, scores or red marks. A missed day stays blank. Claude builds your copy as an Artifact that works on phone and PC.
+
+**How it works**
+- You paste the repo link into Claude
+- It asks about six questions: theme, pictures, what to track
+- It builds the page and gives you a private link
+
+**When to reach for it**
+- Streak apps make you quit after one missed day
+- You want a game or film theme on your tracker
+
+**Try saying**
+- `Build me this. Follow PROMPT.md. (with the repo link)`
+
+Nothing to install. Paste the link into Claude and say: Build me this. Follow PROMPT.md.
+
+[Page](https://github.com/Arin117Kaushik/daily-log-kit)
 
 ### claude-mem (switched off)
 *Plugin · memory.* Persistent memory across sessions. Installed, switched off.
@@ -941,7 +995,7 @@ Run in a terminal, or use the same words as /plugin commands inside Claude Code.
 ### i-have-adhd (switched off)
 *Plugin · output.* ADHD-friendly output rules. Off, replaced by my output style.
 
-Shapes replies for an ADHD reader: next action first, numbered steps, no tangents, wins made visible. Its rules now live in the ADHD Strict output style and the skill-lock hook, so the plugin stays on the shelf.
+Shapes replies for an ADHD reader: next action first, numbered steps, no tangents, wins made visible. The whole skill now sits inside the ADHD Strict output style, so it is on in every session and the plugin stays on the shelf.
 
 **How it works**
 - A skill with output rules
@@ -1022,12 +1076,12 @@ Install the Local REST API plugin in Obsidian first and copy its key.
 ### whatsapp
 *MCP · messages.* Read-only WhatsApp bridge for work group chats.
 
-Reads group messages and voice notes so a sweep script can sort them into an inbox card. I set the send limit to zero, so Claude can read but never message anyone.
+Reads group messages and voice notes so Work Hub can sort them into tasks. I set the daily send limit to zero, so Claude can read but never message anyone.
 
 **How it works**
 - A Go bridge links to WhatsApp like WhatsApp Web
 - A Python MCP server exposes chats and messages
-- A 15 minute sweep sorts new messages into tasks
+- Work Hub reads the same bridge on a timer
 
 **When to reach for it**
 - Catching tasks buried in group chats
@@ -1037,9 +1091,9 @@ Reads group messages and voice notes so a sweep script can sort them into an inb
 
 Tip: Lock sending at the server level, not just in the prompt.
 
-Follow the setup in the repository. It needs Go and uv.
+Follow SETUP.md in the repository. Set WHATSAPP_DAILY_SEND_LIMIT=0 to keep it read-only.
 
-[Page](https://github.com/lharries/whatsapp-mcp)
+[Page](https://github.com/adelaidasofia/whatsapp-mcp)
 
 ### desktop-commander
 *MCP · system.* Files, processes and long-running terminal sessions.
@@ -1356,6 +1410,96 @@ Add it in Claude: Settings, then Connectors. It works in claude.ai, the desktop 
 
 [Page](https://claude.ai/settings/connectors)
 
+### Microsoft 365
+*Connector.* Outlook mail, calendar and SharePoint files.
+
+Searches and drafts Outlook email, reads and edits calendar events, and finds or moves files in SharePoint.
+
+**When to reach for it**
+- Work that lives in Outlook
+
+**Try saying**
+- `Find the last email about the contract in Outlook`
+
+Add it in Claude: Settings, then Connectors. It works in claude.ai, the desktop app and Claude Code.
+
+[Page](https://claude.ai/settings/connectors)
+
+### Todoist
+*Connector.* Tasks, projects and reminders in Todoist.
+
+Adds, finds, reschedules and completes tasks, and manages projects, sections and labels.
+
+**When to reach for it**
+- Task lists that live in Todoist
+
+**Try saying**
+- `Move everything overdue to tomorrow`
+
+Add it in Claude: Settings, then Connectors. It works in claude.ai, the desktop app and Claude Code.
+
+[Page](https://claude.ai/settings/connectors)
+
+### Wispr Flow
+*Connector.* Meeting notes and scratchpad from the dictation app.
+
+I dictate many of my prompts with Wispr Flow. The connector lets Claude search its meeting notes, scratchpad and calendar links.
+
+**When to reach for it**
+- Finding something you said or dictated
+
+**Try saying**
+- `Find my scratchpad note about the README`
+
+Add it in Claude: Settings, then Connectors. It works in claude.ai, the desktop app and Claude Code.
+
+[Page](https://claude.ai/settings/connectors)
+
+### Spotify
+*Connector.* Search music and make playlists.
+
+Searches the catalogue, shows what is playing, saves to the library and generates playlists from a description.
+
+**When to reach for it**
+- A playlist for a mood or a task
+
+**Try saying**
+- `Make a two hour playlist for deep work, no vocals`
+
+Add it in Claude: Settings, then Connectors. It works in claude.ai, the desktop app and Claude Code.
+
+[Page](https://claude.ai/settings/connectors)
+
+### Unsplash
+*Connector.* Free photos, found from chat.
+
+Searches photos and illustrations by words or by image, and saves them to collections.
+
+**When to reach for it**
+- Images for a page or a deck
+
+**Try saying**
+- `Find a moody photo of a night market`
+
+Add it in Claude: Settings, then Connectors. It works in claude.ai, the desktop app and Claude Code.
+
+[Page](https://claude.ai/settings/connectors)
+
+### Three.js Viewer
+*Connector.* Shows a three.js scene inside the chat.
+
+Claude writes a small three.js scene and it renders in the conversation, so a 3D idea can be checked before it becomes a project.
+
+**When to reach for it**
+- Trying a 3D idea fast
+
+**Try saying**
+- `Show me a low-poly fishbowl with one clownfish`
+
+Add it in Claude: Settings, then Connectors. It works in claude.ai, the desktop app and Claude Code.
+
+[Page](https://claude.ai/settings/connectors)
+
 ## CLI Tools
 
 ### python 3.12
@@ -1554,7 +1698,7 @@ Windows. On macOS use Homebrew, on Linux your package manager.
 ### yt-dlp
 *Media.* Downloads video and audio from most sites.
 
-Feeds the transcription skills and the clip downloader. Keep it updated, sites change often.
+Feeds the transcription skills and Sniply. Keep it updated, sites change often.
 
 **When to reach for it**
 - Grabbing a video or its audio
@@ -1569,6 +1713,59 @@ winget install yt-dlp.yt-dlp
 Windows. On macOS use Homebrew, on Linux your package manager.
 
 [Source](https://github.com/yt-dlp/yt-dlp)
+
+### Sniply
+*Media · my build.* Saves an exact clip from a YouTube video.
+
+Downloads only the part you want, so a 30 second 1080p clip takes about 15 seconds. It also saves photos, videos and sound from Instagram posts. It runs from the terminal, as a small desktop app, or as an Android app. The command is still called ytclip, its old name.
+
+**How it works**
+- yt-dlp finds the stream, ffmpeg cuts it
+- Files are H.264 and AAC, so every editor opens them
+- Options for 9:16 crop and mp3 only
+
+**When to reach for it**
+- Clips for reels and edits
+- Only the audio of one section
+
+**Try saying**
+- `python clip.py "https://youtu.be/pf5tXJZM1Rw" 2:00 2:30`
+- `python app.py`
+
+```
+git clone https://github.com/Arin117Kaushik/Sniply.git
+```
+
+Needs Python, yt-dlp and ffmpeg. The Android app is on the Releases page.
+
+[Page](https://github.com/Arin117Kaushik/Sniply/releases) · [Source](https://github.com/Arin117Kaushik/Sniply)
+
+### Syncthing
+*Sync.* Keeps the notes vault on my phone, with no cloud.
+
+Copies the vault straight between laptop and phone. No account, server or subscription. On Android I use BasicSync, an app that runs Syncthing. A change shows up on the other side in about 12 seconds.
+
+**How it works**
+- Both devices share one folder
+- An ignore file keeps git data and secrets off the phone
+- Deleted and overwritten files are kept for 60 days
+
+**When to reach for it**
+- Vault notes on the phone
+- Syncing without a paid plan
+
+**Try saying**
+- `Is my vault in sync with the phone?`
+
+Tip: Turn on file versioning before the first sync, so a bad delete can be undone.
+
+```
+winget install Syncthing.Syncthing
+```
+
+Windows. On macOS use Homebrew, on Linux your package manager.
+
+[Page](https://syncthing.net) · [Source](https://github.com/syncthing/syncthing)
 
 ### adb
 *Device.* Controls an Android phone over USB or Wi-Fi.

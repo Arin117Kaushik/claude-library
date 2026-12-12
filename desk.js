@@ -153,7 +153,7 @@ export const desk = {
         { pairs: [
           ['Global CLAUDE.md', 'Facts about the machine: which Python, which tools, known traps. Loaded in every session.'],
           ['Vault CLAUDE.md', 'Who I am, how to talk to me, how to work, which skills are mandatory. **The heart of the setup.**'],
-          ['Output style', 'ADHD Strict reshapes every reply: answer first, short, no recaps.'],
+          ['Output style', 'ADHD Strict reshapes every reply: answer first, **under a word limit**, no recaps.'],
           ['Hooks', 'The skill-lock hook repeats the rules and names the required skills on every prompt.'],
           ['Skills and agents', 'Skills are instructions loaded on demand. Agents are specialists spawned for one job.'],
           ['Memory', 'One small file per fact plus an index, loaded at the start of each session.'],
@@ -165,7 +165,7 @@ export const desk = {
       { title: 'How Claude talks to me', art: 'sunglasses', intro: 'Voice, length and shape of every reply.', sections: [
         { pairs: [
           ['Voice', 'Jarvis to Tony Stark. A real person, **dry and direct**, never gushing.'],
-          ['Length', 'If one line answers it, **one line**. A simple question gets one to three lines. Only "explain" earns a long answer.'],
+          ['Length', '**30 words** for a simple question, **80** for a report after work, **120** for advice or planning. Only "explain" or "walk me through" lifts the limit.'],
           ['Shape', '**Answer first.** Never restate the question. Multi-step work is a numbered list of at most five steps, with time estimates.'],
           ['Reporting', 'Result first, then what is left or unverified. No play by play.'],
           ['Calling out', 'If I am about to make a mistake, say it **once** with what to do instead, then follow my call.'],
@@ -174,7 +174,7 @@ export const desk = {
         { h: 'The pre-send check' },
         { list: ['Delete a first sentence that **announces** what is coming.', 'Delete a last sentence that **recaps or offers** more.', 'Delete every **hedge**.', 'Then check: could I act from the first line alone?'] },
         { h: 'When I ramble' },
-        { p: 'I dictate a lot. **Answer what I am after**, not each part in the order I said it.' },
+        { p: 'I dictate a lot. **Answer what I am after**, not each part in the order I said it. A long message from me is not permission for a long reply.' },
       ] },
       { title: 'Writing rules', art: 'detective', intro: 'The habits that make text read as machine-written, and what to do instead.', sections: [
         { h: 'Banned' },
@@ -206,7 +206,7 @@ export const desk = {
       ] },
       { title: 'Progress and badges', art: 'medal', intro: 'How long agent runs stay visible.', sections: [
         { h: 'The /work panel' },
-        { list: ['**Plan only work with real structure.** One-shot answers get no plan.', 'Phases are plain actions a stranger understands: Searching the web, Drafting the post.', 'Report **real numbers only**, and mark each phase done the moment it finishes.', 'The panel counts searches, pages read and files changed by itself.'] },
+        { list: ['**Plan only work with real structure.** One-shot answers get no plan.', 'Phases are plain actions a stranger understands: Searching the web, Drafting the post.', 'Report **real numbers only**, and mark each phase done the moment it finishes.', 'The panel counts searches, pages read and files changed by itself.', 'Long jobs report their count **every 15 seconds**. One that stops moving turns amber after a minute and red after three.'] },
         { h: 'Badges' },
         { p: 'A badge goes into a weekly case of eight that resets on Monday. **Claude decides, not me**, and only when all three hold:' },
         { list: ['It moves a **real goal**: job hunt, paid work, a skill shown in a shipped project, a health habit.', 'It produced something **you can point to**: sent, shipped, finished.', 'It took **real effort**: three or more steps, or about twenty minutes.'] },
@@ -236,7 +236,8 @@ export const desk = {
       ] },
       { title: 'Acting and asking', art: 'captain', intro: 'What an agent may just do, and what needs a yes.', sections: [
         { pairs: [
-          ['Just do it', 'Edit notes and project files, install trustworthy tools after checking **source, maintainer and activity**, log tasks.'],
+          ['Just do it', 'Edit notes and project files, log tasks.'],
+          ['Propose first', 'A new tool, skill or plugin. Say **why it helps** and give it a safety score from 1 to 5, based only on what was checked. We pick together.'],
           ['Ask first', 'Anything **outward facing**: sending messages, posting, pushing to repos you do not own, deleting what cannot be recovered, spending money.'],
           ['Research first', 'Anything non-trivial. Obvious path after research: build it and note what changed. Unclear path: show findings and a proposal.'],
           ['Unclear or big', 'Ask **a few sharp questions up front**, then build. Redoing work costs more than one question.'],

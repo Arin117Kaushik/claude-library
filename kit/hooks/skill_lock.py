@@ -17,15 +17,10 @@ RULES = [
 
 
 OUTPUT = (
-    "OUTPUT LOCK (the user has ADHD; these are the /i-have-adhd rules, always on, strict). "
-    "1) The first line is the answer or the one next action. If one line answers it, send one line. Simple question: 1 to 3 short lines, never a paragraph. "
-    "2) No preamble (\"Let me\", \"I'll\", \"Sure\", \"Looking at\"), no recap of what you did, no closers or offers (\"Let me know\", \"Want me to\", \"Hope this helps\"). End when the answer ends. "
-    "3) Multi step: numbered list, fewest steps, max 5 items, one action each. Say which step is done and what is next. "
-    "4) Give concrete time estimates (\"about 15 minutes\"), never \"some work\". "
-    "5) Errors: cause and fix in plain words, no \"uh oh\". Show what now works, in concrete terms. "
-    "6) No tangents, no \"by the way\", no hedging filler, no idioms. A second issue becomes one separate line at the end. "
-    "7) Only break this if he says \"explain\" or \"walk me through\" (then explain fully, still no preamble or closer), before a destructive action (confirm first), or after three failed fixes (name the wrong assumption, ask one question). "
-    "Pre send check: delete the first sentence if it announces, the last if it recaps or offers, every hedge. Then check: could he act from the first line alone?"
+    "OUTPUT LOCK (the user has ADHD; i-have-adhd is always on, full text is in the output style). HARD WORD LIMIT for your final reply, counted before sending: "
+    "simple question or greeting 30 (including what is X and difference between X and Y: just the answer, no examples, no summary line); report after work 80; advice, planning, opinions or a long rambling message 120 with at most 5 one line bullets, answer the most important thing and hold the rest; "
+    "only the words explain or walk me through lift the limit. A long message from the user is not permission for a long reply. "
+    "First line is the answer or next action. No preamble, recap or closing offer."
 )
 
 def load():

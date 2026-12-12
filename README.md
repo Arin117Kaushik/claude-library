@@ -56,7 +56,7 @@ Every book ends with a **Get it** page: an install command with a copy button, p
 | 8 agents (Robert, Stark, Oracle, Cortana, Aurther, Jarvis, Friday, Alfread) | [`kit/agents`](kit/agents) | Drop the `.md` file in `~/.claude/agents/` |
 | Skills: research-doc, transcribe, transcribe-phone | [`kit/skills`](kit/skills) | `npx degit Arin117Kaushik/claude-library/kit/skills/<name> ~/.claude/skills/<name>` |
 | Skill-lock hook | [`kit/hooks/skill_lock.py`](kit/hooks/skill_lock.py) | Copy it to `~/.claude/hooks/` and register it in `settings.json` |
-| ADHD Strict output style | [`kit/output-styles`](kit/output-styles) | Copy it to `~/.claude/output-styles/` |
+| ADHD Strict output style | [`kit/output-styles`](kit/output-styles) | Copy it to `~/.claude/output-styles/`. Has the full [i-have-adhd](https://github.com/ayghri/i-have-adhd) skill inside (MIT) |
 | Colored sidebar snippet for Obsidian | [`kit/obsidian`](kit/obsidian) | Copy it to `.obsidian/snippets/` |
 
 The agent files are generic versions of mine, with my personal details taken out. Read them before installing, then add your own context.
