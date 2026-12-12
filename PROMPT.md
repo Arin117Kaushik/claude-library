@@ -73,8 +73,8 @@ STEP 3: BUILD
    per shelf.
 3. Rewrite desk.js: files (my notes structure), phone (menus of my workspace plugins or apps,
    with real links), handbook (my rules as chapters, each with title, art, intro and sections).
-   Remove any desk item I said no to, and its references in app.js.
-4. Remove the original owner's personal things: assets/poster.png (unless I gave you art),
+   For any desk item I said no to (handbook, phone), delete its key from desk.js. The room skips it.
+4. Remove the original owner's personal things: assets/poster.png and the poster line in desk.js (unless I gave you art),
    the kit/ folder contents, and the poster credit in README and LICENSE. Put my own agent
    files or skills in kit/ only if I want them shared, with personal details stripped.
 5. Update the page title, owner name, README and LICENSE for me. Keep the credit line for the

@@ -1,6 +1,6 @@
 // Writes the Markdown versions of the library into kit/, so people and agents can read it without the 3D page.
 // Run from the repo root: node tools/export.mjs
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { library } from '../library.js';
 import { desk } from '../desk.js';
 
@@ -16,14 +16,15 @@ const sections = (list) => list.map((s) => {
 const header = (title, line) => `# ${title}\n\n${line}\n\nFrom the [Claude Library](https://github.com/Arin117Kaushik/claude-library). Updated ${library.updated}.\n`;
 const demote = (s) => s.replaceAll('\n## ', '\n### ');
 
+mkdirSync('kit', { recursive: true });
 writeFileSync('kit/VAULT.md', header(desk.files.n, desk.files.b) + desk.files.items.map((f) => `\n## ${f.n}\n\n${f.b}\n\n` + demote(sections(f.sections))).join('\n'));
-writeFileSync('kit/RULES.md', header(desk.handbook.n, desk.handbook.b) + desk.handbook.chapters.map((c, i) => `\n## ${i + 1}. ${c.title}\n\n*${c.intro}*\n\n` + demote(sections(c.sections))).join('\n'));
+if (desk.handbook) writeFileSync('kit/RULES.md', header(desk.handbook.n, desk.handbook.b) + desk.handbook.chapters.map((c, i) => `\n## ${i + 1}. ${c.title}\n\n*${c.intro}*\n\n` + demote(sections(c.sections))).join('\n'));
 
-const phone = desk.phone.menus.map((m) => `\n## ${m.name}\n\n` + m.items.map((i) => {
+const phone = desk.phone && desk.phone.menus.map((m) => `\n## ${m.name}\n\n` + m.items.map((i) => {
   const links = (i.links || []).map((l) => `[${l.label}](${l.href})`).join(' · ');
   return `- **${i.n}**${i.by ? ` by ${i.by}` : ''}: ${i.d}${i.why ? ' ' + i.why : ''}${links ? ' ' + links : ''}`;
 }).join('\n')).join('\n');
-writeFileSync('kit/OBSIDIAN.md', header('Obsidian plugins and look', desk.phone.b) + phone + '\n');
+if (desk.phone) writeFileSync('kit/OBSIDIAN.md', header('Obsidian plugins and look', desk.phone.b) + phone + '\n');
 
 const book = (b) => {
   const g = b.get || {};
@@ -40,4 +41,5 @@ const book = (b) => {
 };
 const lib = library.shelves.map((s) => `\n## ${s.name}\n\n` + s.books.map(book).join('\n\n')).join('\n');
 writeFileSync('kit/LIBRARY.md', header(library.title, 'Every agent, skill, plugin and tool in the setup, with how to install it.') + lib + '\n');
-console.log('Wrote kit/LIBRARY.md, kit/VAULT.md, kit/RULES.md, kit/OBSIDIAN.md');
+const wrote = ['LIBRARY', 'VAULT', desk.handbook && 'RULES', desk.phone && 'OBSIDIAN'].filter(Boolean);
+console.log('Wrote ' + wrote.map((n) => `kit/${n}.md`).join(', '));

@@ -30,9 +30,10 @@ $('lib-title').textContent = library.title;
 const books = [];
 library.shelves.forEach((shelf, si) => shelf.books.forEach((b) => books.push({ ...b, type: 'book', shelf, si })));
 const files = desk.files.items.map((f) => ({ ...f, type: 'file', k: 'Vault file', glyph: 'page', download: desk.files.download }));
-const handbook = { ...desk.handbook, type: 'tome', glyph: 'head', color: '#c96442' };
-const phoneItem = { ...desk.phone, type: 'phone', glyph: 'socket', color: '#3b4250' };
-const deskItems = [handbook, ...files, phoneItem];
+// handbook, phone and poster are optional: leave the key out of desk.js and the room skips it.
+const handbook = desk.handbook && { ...desk.handbook, type: 'tome', glyph: 'head', color: '#c96442' };
+const phoneItem = desk.phone && { ...desk.phone, type: 'phone', glyph: 'socket', color: '#3b4250' };
+const deskItems = [handbook, ...files, phoneItem].filter(Boolean);
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------- pixel textures ----------
@@ -202,8 +203,8 @@ floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 const CW = 2.6, CH = 1.28, T = 0.12, D = 0.9, BD = 0.64;
 const DW = 7.0, DD = 2.5, TH = 2.0;
 const POSTER_H = 2.6, POSTER_W = POSTER_H * 72 / 101;
-const posterTex = new THREE.TextureLoader().load('assets/poster.png');
-posterTex.magFilter = posterTex.minFilter = THREE.NearestFilter; posterTex.generateMipmaps = false; posterTex.colorSpace = THREE.SRGBColorSpace;
+const posterTex = desk.poster && new THREE.TextureLoader().load(desk.poster);
+if (posterTex) { posterTex.magFilter = posterTex.minFilter = THREE.NearestFilter; posterTex.generateMipmaps = false; posterTex.colorSpace = THREE.SRGBColorSpace; }
 const outlineMat = new THREE.MeshBasicMaterial({ color: '#120c10', side: THREE.BackSide });
 const woodMat = toon({ map: woodTex });
 const pagesMat = toon({ map: pagesTex });
@@ -277,10 +278,12 @@ function buildRoom() {
   // Framed poster and a paper bin on the wall left of the case. Wide screens frame them in.
   // Built at unit size; fitCamera scales and places it to fill the wall left of the case.
   posterGroup = new THREE.Group(); g.add(posterGroup);
-  const poster = new THREE.Mesh(new THREE.PlaneGeometry(POSTER_W, POSTER_H), toon({ map: posterTex }));
-  poster.receiveShadow = true; posterGroup.add(poster);
-  const frame = toon({ color: '#3b2416' });
-  for (const [w, h, x, y] of [[POSTER_W + 0.16, 0.08, 0, POSTER_H / 2 + 0.04], [POSTER_W + 0.16, 0.08, 0, -POSTER_H / 2 - 0.04], [0.08, POSTER_H, -POSTER_W / 2 - 0.04, 0], [0.08, POSTER_H, POSTER_W / 2 + 0.04, 0]]) addBox(posterGroup, w, h, 0.06, frame, x, y, 0.01);
+  if (posterTex) {
+    const poster = new THREE.Mesh(new THREE.PlaneGeometry(POSTER_W, POSTER_H), toon({ map: posterTex }));
+    poster.receiveShadow = true; posterGroup.add(poster);
+    const frame = toon({ color: '#3b2416' });
+    for (const [w, h, x, y] of [[POSTER_W + 0.16, 0.08, 0, POSTER_H / 2 + 0.04], [POSTER_W + 0.16, 0.08, 0, -POSTER_H / 2 - 0.04], [0.08, POSTER_H, -POSTER_W / 2 - 0.04, 0], [0.08, POSTER_H, POSTER_W / 2 + 0.04, 0]]) addBox(posterGroup, w, h, 0.06, frame, x, y, 0.01);
+  }
   const fy = -caseH / 2, bx = -caseW / 2 - 0.6, bz = 0.25;
   const bin = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.7, 10, 1, true), toon({ color: '#7d8794', side: THREE.DoubleSide }));
   bin.position.set(bx, fy + 0.35, bz); bin.castShadow = bin.receiveShadow = true; g.add(bin);
@@ -333,7 +336,7 @@ function buildRoom() {
     Object.assign(item, { mesh, h, pull: 0, axis: 'y', faceQuat: FACE_FLAT, faceScale: (W, H) => new V3(W / w, W / w, H / d) });
     dg.add(mesh);
   };
-  flat(handbook, [0.92, 0.3, 1.26], [pagesMat, toon({ map: tomeSpine }), toon({ map: handbookCover }), leather, pagesMat, pagesMat], deskX - 2.45, deskZ + 0.05, 0.14);
+  if (handbook) flat(handbook, [0.92, 0.3, 1.26], [pagesMat, toon({ map: tomeSpine }), toon({ map: handbookCover }), leather, pagesMat, pagesMat], deskX - 2.45, deskZ + 0.05, 0.14);
 
   // File organizer: a low rack of upright files, one per vault folder, colored like the vault sidebar.
   const RW = 0.3 + files.length * 0.23, ox = deskX - 0.55, oz = deskZ;
@@ -354,7 +357,7 @@ function buildRoom() {
     Object.assign(f, { mesh, h, pull: 0, axis: 'y', faceQuat: FACE_BOOK, faceScale: (W, H) => new V3(H / h, H / h, W / d) });
     dg.add(mesh);
   });
-  flat(phoneItem, [0.32, 0.08, 0.76], [body, body, toon({ map: phoneTop }), body, body, body], deskX + 1.25, deskZ + 0.2, -0.32);
+  if (phoneItem) flat(phoneItem, [0.32, 0.08, 0.76], [body, body, toon({ map: phoneTop }), body, body, body], deskX + 1.25, deskZ + 0.2, -0.32);
   buildFishbowl(dg, deskX + 2.5, deskZ + 0.05);
   lamp.target.position.set(deskX / 2, 0, 0);
 
@@ -455,7 +458,7 @@ function buildLabels() {
     const p = el('div', 'plaque', cell.shelf.name + (cell.shelf.books.length ? '' : ' (empty)'));
     $('labels').append(p); plaques.push({ el: p, view: 'shelf', at: () => [cell.cx, cell.bottom - T / 2, D / 2 + 0.01] });
   }
-  for (const [name, at] of [['Handbook', () => [handbook.rest.x, topY, handbook.rest.z + 0.78]], [desk.files.n, () => organizerAt], [phoneItem.n, () => [phoneItem.rest.x, topY, phoneItem.rest.z + 0.55]]]) {
+  for (const [name, at] of [handbook && ['Handbook', () => [handbook.rest.x, topY, handbook.rest.z + 0.78]], [desk.files.n, () => organizerAt], phoneItem && [phoneItem.n, () => [phoneItem.rest.x, topY, phoneItem.rest.z + 0.55]]].filter(Boolean)) {
     const p = el('div', 'plaque', name);
     $('labels').append(p); plaques.push({ el: p, view: 'desk', at });
   }

@@ -12,6 +12,7 @@ const plugin = (id, n, by, d, why) => ({
 const theme = (n, d) => ({ n, d, links: [{ label: 'Open in Obsidian', href: `obsidian://show-theme?name=${encodeURIComponent(n)}` }] });
 
 export const desk = {
+  poster: 'assets/poster.png', // your own wall art, or delete this line
   // One file per vault folder. Colors match the colored sidebar snippet.
   files: {
     n: 'The Vault', k: 'File organizer · Obsidian structure', b: 'One file per vault folder: what goes in it, what stays out, and the rules.',
